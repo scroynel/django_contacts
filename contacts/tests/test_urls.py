@@ -57,37 +57,36 @@ def test_with_login(client, test_contact, test_user, url_name, args):
     assert response.status_code == 200
 
 
-# Write the same test and check the data assert test_contact.city == 'Gdansk' ...
 @pytest.mark.django_db
-def test_update_contact_status(auth_client, update_contact_url, contact_data):
-    response = auth_client.post(update_contact_url, data=contact_data)
+class TestUpdateURL:
+    def test_update_contact_status(self, auth_client, update_contact_url, contact_data):
+        response = auth_client.post(update_contact_url, data=contact_data)
 
-    assert response.status_code == 302
-    assert response.url == reverse('contacts')
+        assert response.status_code == 302
+        assert response.url == reverse('contacts')
 
 
-@pytest.mark.django_db
-def test_update_contact_check_data(auth_client, update_contact_url, contact_data, test_contact):
-    auth_client.post(update_contact_url, data=contact_data)
-    test_contact.refresh_from_db()
+    def test_update_contact_check_data(self, auth_client, update_contact_url, contact_data, test_contact):
+        auth_client.post(update_contact_url, data=contact_data)
+        test_contact.refresh_from_db()
 
-    assert test_contact.name == 'Piter'
-    assert test_contact.surname == 'Walker'
-    assert test_contact.city == 'Gdansk'
+        assert test_contact.name == 'Piter'
+        assert test_contact.surname == 'Walker'
+        assert test_contact.city == 'Gdansk'
     
 
 @pytest.mark.django_db
-def test_delete_contact_status_ajax(auth_client, delete_contact_url, ajax_headers):
-    response = auth_client.post(delete_contact_url, **ajax_headers) # For AJAX request
+class TestDeleteURL:
 
-    assert response.status_code == 200
+    def test_delete_contact_status_ajax(self, auth_client, delete_contact_url, ajax_headers):
+        response = auth_client.post(delete_contact_url, **ajax_headers) # For AJAX request
 
+        assert response.status_code == 200
 
-@pytest.mark.django_db
-def test_delete_contact_exists(auth_client, delete_contact_url, ajax_headers, test_contact):
-    auth_client.post(delete_contact_url, **ajax_headers)
+    def test_delete_contact_exists(self, auth_client, delete_contact_url, ajax_headers, test_contact):
+        auth_client.post(delete_contact_url, **ajax_headers)
 
-    assert not Contact.objects.filter(id=test_contact.id).exists()
+        assert not Contact.objects.filter(id=test_contact.id).exists()
 
 
 @pytest.mark.django_db
