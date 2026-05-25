@@ -26,23 +26,27 @@ function displayFileName(input) {
 
 $('#contacts').on('click', '.delete-link', function(e) {
   e.preventDefault();
+
+  const $link = $(this);
+
   $.ajax({
-    url: $(this).attr('href'),
+    url: $link.attr('href'),
     type: "POST",
     dataType: "json",
     headers: {
       "X-Requested-With": "XMLHttpRequest",
       "X-CSRFToken": getCookie("csrftoken"), // function to get coookie by name 
     },
-    success: (data) => {
-        if (data.status == 1) {
-          const $item = $(this).closest('.contact-item')
-          $item.addClass('fade-out')
-          setTimeout(() => {
-            $item.remove()
-            
-          }, 500)
-        }
+    success: function (data) {
+      if (data.success) {
+        const $item = $link.closest('.contact-item');
+        
+        $item.addClass('fade-out');
+        
+        $item.one('transitionend', function () {
+          $item.remove();
+        });
+      };
     },
     error: (error) => {
       console.log(error);

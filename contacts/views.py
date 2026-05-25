@@ -158,26 +158,14 @@ class ContactUpdateView(LoginRequiredMixin, UpdateView):
         return response
 
     
-class AjaxDeleteView(LoginRequiredMixin, SingleObjectMixin, View):
+class AjaxDeleteView(LoginRequiredMixin, View):
     """
-    Works like DeleteView, but without confirmation screens or a success_url.
+    Delete a contact without refreshing the page
     """
-    model = Contact
 
 
-    def get_object(self, queryset = None):
-        return get_object_or_404(Contact, pk=self.kwargs['pk'], owner=self.request.user)
+    def post(self, request, *args, **kwargs):
+        obj = get_object_or_404(Contact, pk=kwargs['pk'], owner=request.user)
+        obj.delete()
 
-
-    def post(self, *args, **kwargs):
-        is_ajax = self.request.headers.get('X-Requested-With') == 'XMLHttpRequest'
-        
-        if is_ajax:
-            if self.request.method == 'POST':
-                self.object = self.get_object()
-                self.object.delete()
-                
-                return JsonResponse({'status': 1})
-            return JsonResponse({'status': 'Invalid request'}, status=400)
-        else:
-            return HttpResponseBadRequest('Invalid request')
+        return JsonResponse({'success': True})
