@@ -7,7 +7,12 @@ class ContactForm(forms.ModelForm):
         fields = ['name', 'surname', 'phone', 'email', 'city', 'status']
 
         
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
 
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'creating_fields'
+        
 
 class ContactCSVForm(forms.Form):
     file = forms.FileField()

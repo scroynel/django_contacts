@@ -49,3 +49,13 @@ def fetch_weather_by_coords(lats, lons):
         weather.append({'temp': f'{values['temperature']} {units['temperature']}', 'wind': f'{values['windspeed']} {units['windspeed']}'})
 
     return weather
+
+
+def update_contact_city(contact, new_city):
+    old_city = contact.city
+    contact.city = new_city
+    contact.save()
+
+    if new_city != old_city:
+        fetch_coords_background(new_city)
+    

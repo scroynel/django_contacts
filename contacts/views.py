@@ -1,7 +1,7 @@
 from django.urls import reverse_lazy
 from django.db import transaction
-from django.http import JsonResponse, HttpResponseBadRequest
-from django.shortcuts import render, redirect, get_object_or_404
+from django.http import JsonResponse
+from django.shortcuts import redirect, get_object_or_404
 from django.views.generic.detail import SingleObjectMixin
 from django.views.generic import CreateView, UpdateView, DeleteView, View
 from django.contrib.auth.views import LoginView
@@ -12,8 +12,7 @@ from .forms import ContactForm, ContactCSVForm
 from .filters import ContactFilter
 import io
 import csv
-import requests
-from .services import fetch_coords_background, fetch_weather_by_coords
+from .services import fetch_coords_background, fetch_weather_by_coords, update_contact_city
 
 
 class MyLoginView(LoginView):
@@ -147,15 +146,9 @@ class ContactUpdateView(LoginRequiredMixin, UpdateView):
     
 
     def form_valid(self, form):
-        old_city = self.get_object().city
-        new_city = form.cleaned_data.get('city')
-
-        response = super().form_valid(form)
-
-        if new_city and new_city != old_city:
-            fetch_coords_background(new_city)
-
-        return response
+        obj = self.get_object()
+        update_contact_city(obj, form.cleaned_data['city'])
+        return super().form_valid(form)
 
     
 class AjaxDeleteView(LoginRequiredMixin, View):
