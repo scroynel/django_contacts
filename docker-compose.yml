@@ -2,6 +2,8 @@ services:
   web:
     build: .
     container_name: django_contacts
+    entrypoint: /entrypoint.sh
+    command: python manage.py runserver 0.0.0.0:8000
     ports:
       - 8000:8000
     volumes:
@@ -9,7 +11,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
-        restart: true
+      redis:
+        condition: service_healthy
     env_file:
       - .env
   db:
@@ -23,5 +26,32 @@ services:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       retries: 5
-      start_period: 30s
-      timeout: 10s
+      start_period: 10s
+      timeout: 5s
+  celery: 
+    build: .
+    command: celery -A project worker --loglevel=info
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+  redis:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  flower:
+    image: mher/flower
+    container_name: celery_flower
+    command: celery flower --broker=redis://redis:6379/0
+    ports:
+      - "5555:5555"
+    depends_on:
+      redis:
+        condition: service_healthy
