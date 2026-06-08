@@ -174,3 +174,25 @@ INTERNAL_IPS = ['localhost', '127.0.0.1']
 # DEBUG_TOOLBAR_CONFIG = {
 #     'SHOW_TOOLBAR_CALLBACK': lambda request: DEBUG,
 # }
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+}
+
+CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL')
+# CELERY_BROKER_URL = "redis://redis:6379/0"
+CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND')
+
+FLOWER_PORT=5555
