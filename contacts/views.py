@@ -109,13 +109,15 @@ class ContactListView(LoginRequiredMixin, FilterView):
             with transaction.atomic():
                 Contact.objects.bulk_create(contacts)
                 
-            unique_cities = {c.city.strip() for c in contacts if c.city}
+            # unique_cities = {c.city.strip() for c in contacts if c.city}
 
-            # loop unique cities 
-            for city_name in unique_cities:
-                # Check if they are in our database
-                if not GeoCache.objects.filter(city_name=city_name).exists():
-                    fetch_coords_background(city_name)
+            # # loop unique cities 
+            # for city_name in unique_cities:
+            #     # Check if they are in our database
+            #     if not GeoCache.objects.filter(city_name=city_name).exists():
+            for contact in contacts:
+                
+                fetch_coords_background.delay(contact.id)
 
         return redirect(reverse_lazy('contacts'))
 
@@ -130,9 +132,12 @@ class ContactCreateView(LoginRequiredMixin, CreateView):
     def form_valid(self, form):
         form.instance.owner = self.request.user
         response = super().form_valid(form)
-        city_name = self.object.city 
-        fetch_coords_background(city_name)
+        fetch_coords_background(self.object.id)
         return response
+    
+
+    def form_invalid(self, form):
+        return super().form_invalid(form)
 
 
 class ContactUpdateView(LoginRequiredMixin, UpdateView):
